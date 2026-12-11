@@ -13,13 +13,6 @@ near(Calc.custoKm(v), .7, 'custo/km');
 const r = Calc.custoRota(10, 30, 2, v, 1); near(r.minimo, 17, 'mínimo'); near(r.rec, 25.5, 'recomendado'); near(r.porEntrega, 13.75, 'por entrega');
 near(Calc.cenarios(17, 2, 0, [0, 100])[1].total, 34, 'cenário');
 
-// AHP: matriz perfeitamente consistente (pesos 0.6/0.3/0.1 -> razões 2, 6, 3)
-const ids = ['a', 'b', 'c'], ok = Calc.ahpDiag(ids, { 'a|b': -1, 'a|c': -5, 'b|c': -2 });
-near(ok.cr, 0, 'CR consistente'); near(ok.w[0], .6, 'peso a'); near(ok.w[1], .3, 'peso b'); near(ok.w[2], .1, 'peso c');
-// inconsistente: a>>b, b>>c, mas a=c  -> CR alto e o par (a,c) deve ser o mais destoante
-const ruim = Calc.ahpDiag(ids, { 'a|b': -8, 'b|c': -8, 'a|c': 0 });
-assert(ruim.cr > 0.1, 'CR alto esperado: ' + ruim.cr); assert(ruim.pares[0].a === 'a' && ruim.pares[0].b === 'c', 'par suspeito');
-near(Calc.razao(-1), 2, 'razão -1'); near(Calc.razao(1), .5, 'razão +1'); near(Calc.ahpDiag(['x', 'y'], { 'x|y': -3 }).cr, 0, 'CR com 2 itens');
 // ---- Ordem das entregas (ordenarRota) ----
 {
 const plano = pts => [[0, 0], ...pts].map(a => [[0, 0], ...pts].map(b => Math.hypot(a[0] - b[0], a[1] - b[1]) * 60));   // 1 unidade = 1 min

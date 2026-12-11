@@ -12,7 +12,9 @@
   <link rel="stylesheet" href="css/tema.css">
   <link rel="stylesheet" href="css/modulos.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script type="importmap">{"imports":{"ahp":"https://cdn.jsdelivr.net/npm/ahp/+esm"}}</script>
+  <script src="https://cdn.jsdelivr.net/npm/javascript-lp-solver@1.0.3/dist/solver.global.js"
+    onerror="this.onerror=null;const fallback=document.createElement('script');fallback.src='https://unpkg.com/javascript-lp-solver@1.0.3/dist/solver.global.js';document.head.appendChild(fallback);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -76,32 +78,18 @@
         </div>
       </div>
       <nav aria-label="Ferramentas">
-        <button class="active" data-tab="priorizar"><svg class="ico">
-            <use href="#i-star" />
-          </svg>Priorizar</button>
-        <button data-tab="preco"><svg class="ico">
-            <use href="#i-tag" />
-          </svg>Precificar</button>
-        <button data-tab="entrega"><svg class="ico">
-            <use href="#i-truck" />
-          </svg>Entregar</button>
+        <button class="active" data-tab="priorizar">Planejar produção</button>
+        <button data-tab="preco">Precificar</button>
+        <button data-tab="entrega">Entregar</button>
+        <button data-tab="sobre">Sobre</button>
+        <button data-tab="contato">Contato</button>
       </nav>
     </div>
   </header>
   <main class="app">
     <section class="modulo ativo" id="priorizar">
-      <div class="mod-head">
-        <div>
-          <h2>Qual doce priorizar?</h2>
-          <p>Compare os doces dois a dois e descubra qual vale mais a pena.</p>
-        </div>
-        <div class="mod-acoes"><button class="btn ghost sm" data-exemplo="ahp"><svg class="ico">
-              <use href="#i-sparkles" />
-            </svg>Exemplo</button><button class="btn ghost sm" data-limpar="ahp"><svg class="ico">
-              <use href="#i-trash" />
-            </svg>Limpar</button></div>
-      </div>
-      <div id="ahp-app"></div>
+      <div class="mod-head"><div><h2>Planejar produção</h2><p>Escolha o que priorizar e planeje quanto produzir sem ultrapassar seus recursos e a procura esperada.</p></div></div>
+      <div id="producao-app"></div>
     </section>
     <section class="modulo" id="preco">
       <div class="mod-head">
@@ -131,19 +119,28 @@
       </div>
       <div id="ent-app"></div>
     </section>
+    <section class="modulo" id="sobre">
+      <div class="mod-head"><div><h2>Conheça o SADoceria</h2><p>Uma ferramenta para transformar informações do dia a dia em decisões melhores.</p></div></div>
+      <div id="sobre-app"></div>
+    </section>
+    <section class="modulo" id="contato">
+      <div class="mod-head"><div><h2>Contato</h2><p>Entre em contato para dúvidas, sugestões ou para conversar sobre o projeto.</p></div></div>
+      <div id="contato-app"></div>
+    </section>
   </main>
   <datalist id="lista-produtos"></datalist>
-  <footer class="app rodape">SADoceria · DCT2403 Sistemas de Apoio à Decisão · UFRN/CERES · Mapas © OpenStreetMap ·
-    Rotas OSRM</footer>
+  <footer class="app rodape">SADoceria · Mapas © OpenStreetMap · Rotas OSRM</footer>
   <div class="toast" id="toast"><span id="toast-txt"></span></div>
   <script defer src="js/core/utils.js"></script>
   <script defer src="js/core/state.js"></script>
   <script defer src="js/core/calc.js"></script>
   <script defer src="js/core/nav.js"></script>
   <script defer src="js/features/precificar.js"></script>
+  <script defer src="js/features/producao.js"></script>
+  <script defer src="js/features/institucional.js"></script>
   <script defer src="js/features/entregar.js"></script>
   <script defer src="js/core/app.js"></script>
-  <script type="module" src="js/features/priorizar/index.js"></script>
+
 </body>
 
 </html>

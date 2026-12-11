@@ -12,7 +12,6 @@ const EXEMPLOS = {
       itens: receita.map(([nome, qtd]) => ({ id: uid(), insumo: idDe(nome), qtd }))
     };
   },
-  ahp: () => { state.ahp = window.exemploAHP(); },
   ent: () => {
     const clientes = [
       ['Maria Souza', 'Rua das Flores, 120', 'Portão azul', -6.0480, -37.0260],
@@ -23,39 +22,55 @@ const EXEMPLOS = {
       ...estadoInicial().ent,
       origem: { lat: -6.0345, lng: -37.0092, endereco: 'Doceria — Centro' },
       paradas: clientes.map(([cliente, endereco, obs, lat, lng]) => ({ id: uid(), cliente, endereco, obs, lat, lng })),
-      veic: { kmL: 10, comb: 6.2, outros: 0.4, margem: 30 }
+      veic: { kmL: 10, comb: 6.2, outros: 0.4, horaEnt: 15, margem: 30 }
     };
   }
 };
 
 function renderTudo() {
-  renderPrec();
-  renderEnt();
-  window.renderPriorizar?.();   // o módulo de priorização carrega depois (ES module)
+  // Cada módulo é inicializado isoladamente: uma falha em Precificar ou Entregar
+  // não pode impedir que Planejar produção seja renderizado e receba seus eventos.
+  try { renderPrec(); }
+  catch (e) {
+    console.error('Falha ao inicializar Precificar:', e);
+    const alvo = document.getElementById('prec-app');
+    if (alvo) alvo.innerHTML = '<div class="nota erro">Não foi possível abrir Precificar. Os outros módulos continuarão disponíveis.</div>';
+  }
+  try { renderEnt(); }
+  catch (e) {
+    console.error('Módulo de entregas indisponível:', e);
+    const alvo = document.getElementById('ent-app');
+    if (alvo) alvo.innerHTML = '<div class="nota aviso">O mapa não pôde ser carregado. Confira sua conexão com a internet e recarregue a página. Os outros módulos continuam disponíveis.</div>';
+  }
+  try { window.renderProducao?.(); }
+  catch (e) {
+    console.error('Falha ao inicializar Planejar produção:', e);
+    const alvo = document.getElementById('producao-app');
+    if (alvo) alvo.innerHTML = `<div class="nota erro"><b>Não foi possível iniciar o planejamento.</b><br>${String(e?.message || 'Ocorreu um erro ao preparar os campos.').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]))}</div>`;
+  }
+  try { window.renderInstitucional?.(); }
+  catch (e) { console.error('Falha ao inicializar conteúdo institucional:', e); }
 }
 
 document.getElementById('lista-produtos').innerHTML = PRODUTOS_SUGERIDOS.map(p => `<option value="${p}">`).join('');
 
-document.querySelectorAll('[data-exemplo]').forEach(botao => botao.onclick = () => {
+document.querySelectorAll('[data-exemplo]').forEach(botao => botao.onclick = async () => {
+  const ok = await showAppDialog({ title: 'Carregar exemplo?', message: 'Os dados atuais deste módulo serão substituídos pelos dados de demonstração. Deseja continuar?', confirmText: 'Carregar exemplo', cancelText: 'Voltar' });
+  if (!ok) return;
   EXEMPLOS[botao.dataset.exemplo]();
   save(); renderTudo(); toast('Exemplo carregado');
 });
 
-document.querySelectorAll('[data-limpar]').forEach(botao => botao.onclick = () => {
-  const modulo = botao.dataset.limpar, novo = estadoInicial()[modulo];
+document.querySelectorAll('[data-limpar]').forEach(botao => botao.onclick = async () => {
+  const modulo = botao.dataset.limpar;
+  const nomes = { prec: 'precificação', ent: 'entregas' };
+  const ok = await showAppDialog({ title: 'Limpar informações?', message: `Deseja apagar os dados de ${nomes[modulo] || 'este módulo'}? Essa ação não pode ser desfeita.`, confirmText: 'Limpar dados', cancelText: 'Cancelar', danger: true });
+  if (!ok) return;
+  const novo = estadoInicial()[modulo];
   if (modulo === 'ent') novo.veic = state.ent.veic;   // mantém os custos do veículo já preenchidos
   state[modulo] = novo;
-  save(); renderTudo(); toast('Limpo');
+  save(); renderTudo(); toast('Informações limpas');
 });
 
 renderTudo();
 
-// Se o módulo de priorização nem chegou a iniciar (ex.: arquivo aberto sem servidor), avisa na tela
-setTimeout(() => {
-  const alvo = document.getElementById('ahp-app');
-  if (!alvo || alvo.innerHTML.trim()) return;
-  const dica = location.protocol === 'file:'
-    ? 'Rode <code>python -m http.server 8000</code> na pasta e abra http://localhost:8000.'
-    : 'Veja o console (F12) e a conexão com a CDN.';
-  alvo.innerHTML = `<div class="nota erro"><span>O módulo de priorização não iniciou. ${dica}</span></div>`;
-}, 1500);

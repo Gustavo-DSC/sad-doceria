@@ -343,7 +343,7 @@ input,select,textarea {
   background: #fffdf9;
 }
 
-input: focus,select:focus {
+input:focus,select:focus {
   border-color: var(--marca);
   outline: none;
   box-shadow: 0 0 0 3px var(--marca-cl);
@@ -682,7 +682,7 @@ dialog[open] {
   flex-direction: column;
 }
 
-dialog: :backdrop {
+dialog::backdrop {
   background: rgba(40,20,15,.5);
 }
 
@@ -777,3 +777,29 @@ dialog: :backdrop {
     grid-column: 1/-1;
   }
 }
+
+/* Diálogo consistente com a identidade visual da aplicação. */
+.app-dialog-root{position:fixed;inset:0;z-index:500;display:none;align-items:center;justify-content:center;padding:1rem}
+.app-dialog-root.mostrar{display:flex}
+.app-dialog-backdrop{position:absolute;inset:0;display:grid;place-items:center;padding:1rem;background:rgba(42,28,23,.48);backdrop-filter:blur(3px)}
+.app-dialog{position:relative;width:min(440px,100%);padding:1.35rem;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 20px 70px rgba(35,20,15,.25);animation:dialog-in .16s ease}
+@keyframes dialog-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.app-dialog-icon{display:grid;place-items:center;width:34px;height:34px;margin-bottom:.8rem;border-radius:50%;background:var(--marca-cl);color:var(--marca-esc);font-weight:900}
+.app-dialog h3{font-size:1.12rem;line-height:1.3;margin:0 0 .45rem;overflow-wrap:anywhere}
+.app-dialog p{font-size:.9rem;line-height:1.55;color:var(--suave);white-space:pre-line;overflow-wrap:anywhere}
+.app-dialog-actions{display:flex;justify-content:flex-end;gap:.55rem;flex-wrap:wrap;margin-top:1.2rem}
+.app-dialog-actions .btn{min-width:105px}
+.app-dialog-actions .btn.danger{background:var(--erro);color:#fff}
+.app-dialog-actions .btn.danger:hover{background:#8f241e}
+body.dialog-aberto{overflow:hidden}
+@media(max-width:480px){.app-dialog{padding:1.1rem}.app-dialog-actions{flex-direction:column-reverse}.app-dialog-actions .btn{width:100%}}
+
+/* Correções gerais de responsividade e contraste. */
+html,body{max-width:100%;overflow-x:hidden}
+img,svg,canvas,iframe{max-width:100%}
+input,select,textarea{color:var(--texto)}
+input::placeholder,textarea::placeholder{color:#9a877b;opacity:1}
+.card{overflow-wrap:anywhere}
+.chip,.badge,.stat,.nota{max-width:100%}
+.topo nav{max-width:100%;overflow-x:auto;scrollbar-width:thin}
+@media(max-width:640px){.topo nav{justify-content:flex-start}.topo nav button{flex:0 0 auto}.app{padding-inline:.8rem}.card{padding:.9rem}.mod-head h2{font-size:1.35rem}.mod-head p{font-size:.87rem}}

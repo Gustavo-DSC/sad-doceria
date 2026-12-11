@@ -23,31 +23,6 @@ const Calc = (() => {
   }
   const cenarios = (minimo, nEnt, taxa, ms) => ms.map(m => { const t = minimo * (1 + m / 100); return { m, total: t, lucro: t - minimo, porEntrega: t / nEnt + n(taxa) }; });
 
-  // ---- AHP: matriz par a par, vetor de prioridades (autovetor), razão de consistência e diagnóstico ----
-  // v da barrinha: negativo = o 1º item é preferido (|v|+1 vezes), positivo = o 2º é preferido, 0 = iguais (escala de Saaty 1-9)
-  const RI = [0, 0, 0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49];
-  const razao = v => v <= 0 ? 1 - v : 1 / (1 + v);
-  function matriz(ids, J) {
-    const m = ids.length, A = ids.map(() => Array(m).fill(1));
-    for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) { const r = razao(n(J[ids[i] + '|' + ids[j]])); A[i][j] = r; A[j][i] = 1 / r; }
-    return A;
-  }
-  function ahpPesos(A) {
-    const m = A.length; let w = Array(m).fill(1 / m);
-    for (let k = 0; k < 200; k++) { const x = A.map(r => r.reduce((s, a, j) => s + a * w[j], 0)), t = x.reduce((s, a) => s + a, 0); w = x.map(a => a / t); }
-    const lam = A.reduce((s, r, i) => s + r.reduce((q, a, j) => q + a * w[j], 0) / w[i], 0) / m;
-    const ci = m > 1 ? (lam - m) / (m - 1) : 0;
-    return { w, lam, ci, cr: m > 2 ? Math.max(0, ci / RI[Math.min(m, 10)]) : 0 };
-  }
-  // Para cada par: quanto o julgamento do usuário destoa do que os outros julgamentos implicam (|ln(a_ij / (w_i/w_j))|)
-  function ahpDiag(ids, J) {
-    const A = matriz(ids, J), p = ahpPesos(A), pares = [];
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
-      const esp = p.w[i] / p.w[j], k = Math.min(9, Math.max(1, Math.round(esp >= 1 ? esp : 1 / esp)));
-      pares.push({ a: ids[i], b: ids[j], dev: Math.abs(Math.log(A[i][j] / esp)), esp, sug: esp >= 1 ? -(k - 1) : k - 1 });
-    }
-    return { ...p, pares: pares.sort((x, y) => y.dev - x.dev) };
-  }
   // ---- Ordem das entregas: mantém a ordem dos pedidos e só troca vizinhos quando há ganho real ----
   // D = matriz de tempos pelas ruas (segundos); índice 0 = saída, 1..m = pedidos na ordem original.
   // Regras (simples e previsíveis):
@@ -90,6 +65,6 @@ const Calc = (() => {
     }
     return out;
   }
-  return { precificar, custoKm, custoRota, cenarios, razao, matriz, ahpPesos, ahpDiag, ordenarRota, comprimento, pontosAoLongo };
+  return { precificar, custoKm, custoRota, cenarios, ordenarRota, comprimento, pontosAoLongo };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

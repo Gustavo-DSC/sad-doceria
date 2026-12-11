@@ -27,7 +27,7 @@ async function reverso(pt) {
 }
 const ordenadas = () => { const { paradas, res } = E(); return res ? res.ordem.map(id => paradas.find(p => p.id === id)).filter(Boolean) : paradas; };
 const pin = (txt, cor, cls = '') => L.divIcon({ className: '', iconSize: [34, 34], iconAnchor: [17, 17], html: `<div class="pin ${cls}" style="background:${cor}">${txt}</div>` });
-const CAMPOS = [['kmL', 'Consumo (km por litro)', 0.1, ''], ['comb', 'Combustível (por litro)', 0.01, 'R$'], ['outros', 'Outros custos (por km)', 0.01, 'R$'], ['margem', 'Lucro desejado', 5, '%']];
+const CAMPOS = [['kmL', 'Consumo (km por litro)', 0.1, ''], ['comb', 'Combustível (por litro)', 0.01, 'R$'], ['outros', 'Outros custos (por km)', 0.01, 'R$'], ['horaEnt', 'Valor da hora de trabalho', 0.5, 'R$'], ['margem', 'Lucro desejado', 5, '%']];
 
 function renderEnt() {
   E().paradas.forEach(p => { p.cliente ??= p.nome ?? ''; p.endereco ??= ''; p.obs ??= ''; });
@@ -43,7 +43,7 @@ function renderEnt() {
       <section class="card"><div class="lista-cab"><h3 class="card-t">Sequência de entrega</h3><span id="e-status"></span></div><ul id="e-lista"></ul><div id="e-nota"></div><label class="check"><input id="e-volta" type="checkbox"> Voltar para a saída no fim</label></section>
       <section class="card" id="e-resumo"></section></div>
       <div class="ent-mapa"><div id="e-banner"></div><div id="e-mapa" role="application" aria-label="Mapa das entregas"></div></div></div>`;
-    mapa = L.map('e-mapa').setView([-6.03, -37.01], 12);
+    mapa = L.map('e-mapa').setView([-6.03, -37.01], 12); window.mapaEntrega = mapa;
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap · rotas OSRM' }).addTo(mapa);
     gPernas = L.layerGroup().addTo(mapa); gSetas = L.layerGroup().addTo(mapa); gPins = L.layerGroup().addTo(mapa); gRascunho = L.layerGroup().addTo(mapa);
     mapa.on('click', ev => cliqueMapa({ lat: ev.latlng.lat, lng: ev.latlng.lng }));
@@ -51,10 +51,12 @@ function renderEnt() {
     r.addEventListener('input', ev => {
       const t = ev.target;
       if (t.id === 'f-cli') draft.cliente = t.value; else if (t.id === 'f-obs') draft.obs = t.value; else if (t.id === 'f-end') draft.endereco = t.value;
-      else if (t.dataset.v) { E().veic[t.dataset.v] = t.value; save(); resumo(); }
+      else if (t.dataset.v) { E().veic[t.dataset.v] = t.value; save(); }
+      else if (t.dataset.via) { E().viabilidade[t.dataset.via] = t.value; save(); }
     });
+    r.addEventListener('change', ev => { if (ev.target.dataset.v || ev.target.dataset.via) resumo(); });
     r.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.closest('#e-saida,.form-g')) { ev.preventDefault(); (ev.target.id === 's-end' ? g('s-ok') : g('f-add')).click(); } });
-    r.addEventListener('click', ev => {
+    r.addEventListener('click', async ev => {
       const b = ev.target.closest('button'), li = ev.target.closest('li[data-id]');
       if (b?.id === 'f-add') return salvarEntrega();
       if (b?.id === 'f-cancel') { draft = rascunho0(); return syncForm(); }
@@ -63,7 +65,7 @@ function renderEnt() {
       if (b?.id === 'e-retry') return otimizar();
       if (b?.dataset.feito !== undefined) { const p = E().paradas.find(x => x.id === li.dataset.id); p.feito = !p.feito; save(); desenhar(false); return lista(); }
       if (b?.dataset.edit !== undefined) { const p = E().paradas.find(x => x.id === li.dataset.id); draft = { ...p, geoDe: p.endereco }; syncForm(); return g('f-cli').focus(); }
-      if (b?.dataset.del !== undefined) { E().paradas = E().paradas.filter(x => x.id !== li.dataset.id); if (draft.id === li.dataset.id) draft = rascunho0(); if (sel === li.dataset.id) sel = null; syncForm(); return mudou(); }
+      if (b?.dataset.del !== undefined) { const pedido = E().paradas.find(x => x.id === li?.dataset.id); const ok = await showAppDialog({ title: 'Excluir entrega?', message: `Deseja remover a entrega de ${pedido?.cliente || 'este cliente'} da rota?`, confirmText: 'Excluir entrega', cancelText: 'Manter', danger: true }); if (!ok) return; E().paradas = E().paradas.filter(x => x.id !== li.dataset.id); if (draft.id === li.dataset.id) draft = rascunho0(); if (sel === li.dataset.id) sel = null; syncForm(); return mudou(); }
       if (li) selecionar(li.dataset.id);
     });
     g('e-volta').addEventListener('change', ev => { E().voltar = ev.target.checked; mudou(); });
@@ -199,20 +201,25 @@ async function otimizar() {
 // ---- preço da entrega ----
 function resumo() {
   const e = E(), r = e.res, n = e.paradas.length, falta = ['kmL', 'comb'].filter(k => !(+e.veic[k] > 0));
-  const campos = `<details class="sec" ${falta.length ? 'open' : ''} style="margin-top:.8rem"><summary><span>Custos do veículo</span>${falta.length ? '<span class="chip aviso">Preencha</span>' : ''}</summary><div class="sec-corpo"><div class="duas">
-    ${CAMPOS.map(([k, l, s, u]) => `<div class="campo"><label for="v-${k}">${l}</label><div class="in ${u === '%' ? 'suf' : ''}">${u === 'R$' ? '<span class="pre">R$</span>' : ''}<input id="v-${k}" data-v="${k}" type="number" min="0" step="${s}" value="${e.veic[k]}" inputmode="decimal">${u === '%' ? '<span class="sf">%</span>' : ''}</div></div>`).join('')}</div>
-    <small class="dica">“Outros custos” = manutenção, pneus, seguro e desgaste do veículo, somados por km. Se não souber, deixe vazio.</small></div></details>`;
+  const campos = `<details class="sec" ${falta.length ? 'open' : ''} style="margin-top:.8rem"><summary><span>Custos do veículo</span>${falta.length ? '<span class="chip aviso">Dados incompletos</span>' : ''}</summary><div class="sec-corpo"><div class="duas">
+    ${CAMPOS.map(([k, l, s, u]) => `<div class="campo"><label for="v-${k}">${l} ${k === 'outros' ? helpIcon('Inclua manutenção, pneus, seguro e desgaste do veículo por quilômetro.') : k === 'horaEnt' ? helpIcon('Valor da hora de trabalho de quem realiza a entrega.') : ''}</label><div class="in ${u === '%' ? 'suf' : ''}">${u === 'R$' ? '<span class="pre">R$</span>' : ''}<input id="v-${k}" data-v="${k}" type="number" min="0" step="${s}" value="${e.veic[k] ?? ''}" inputmode="decimal">${u === '%' ? '<span class="sf">%</span>' : ''}</div></div>`).join('')}</div>
+    </div></details>`;
   const foco = document.activeElement?.closest?.('#e-resumo') ? document.activeElement.id : null, abertos = [...g('e-resumo').querySelectorAll('details')].map(d => d.open);
   let topo;
-  if (!r) topo = `<h3 class="card-t">Preço da entrega</h3><div class="nota aviso" style="margin-top:.8rem">${n ? 'Calculando a melhor rota…' : 'Defina a saída e cadastre ao menos uma entrega.'}</div>`;
+  if (!r) topo = `<h3 class="card-t">Preço da entrega</h3><div class="nota aviso" style="margin-top:.8rem">${n ? 'Calculando a rota…' : 'Defina a saída e cadastre ao menos uma entrega.'}</div>`;
   else {
-    const c = Calc.custoRota(r.km, r.min, n, e.veic, 0), f = x => x.toFixed(1).replace('.', ',');
+    const c = Calc.custoRota(r.km, r.min, n, e.veic, 0), f = x => x.toFixed(1).replace('.', ','), custoPedido = n ? c.minimo/n : 0;
+    const pedido = Math.max(0, +e.viabilidade?.pedido || 0), lucroPedido = Math.max(0, +e.viabilidade?.lucro || 0);
+    const taxaEquilibrio = Math.max(0, custoPedido - lucroPedido), margemContrib = pedido > 0 ? lucroPedido/pedido : 0;
+    const pedidoMinimo = margemContrib > 0 ? custoPedido/margemContrib : null;
     topo = `<h3 class="card-t">Resumo da rota</h3><div class="stats" style="margin:.8rem 0"><div class="stat"><small>Distância</small><b>${f(r.km)} km</b></div><div class="stat"><small>Tempo</small><b>${Math.round(r.min)} min</b></div><div class="stat"><small>Entregas</small><b>${n}</b></div></div>
-    ${falta.length ? '<div class="nota aviso">Informe o consumo e o preço do combustível para calcular o preço.</div>' : `<div class="preco-hero"><span>Cobrar por entrega</span><strong>${brl(c.porEntrega)}</strong></div>
-    <div class="linha-m"><span>Custo da rota</span><b>${brl(c.minimo)}</b></div><div class="linha-m"><span>Total cobrado na rota</span><b>${brl(c.rec)}</b></div>
-    <details class="sec" style="margin-top:.8rem"><summary><span>E se eu mudar o lucro?</span></summary><div class="sec-corpo"><table class="tabela"><thead><tr><th>Lucro</th><th class="num">Por entrega</th><th class="num">Lucro na rota</th></tr></thead><tbody>
-    ${Calc.cenarios(c.minimo, n, 0, [0, 20, 40, 60, 80]).map(s => `<tr><td>${s.m}%</td><td class="num">${brl(s.porEntrega)}</td><td class="num">${brl(s.lucro)}</td></tr>`).join('')}</tbody></table></div></details>`}
-    <small class="dica" style="margin-top:.6rem">A ordem dos pedidos é mantida; só trocamos vizinhos quando isso economiza tempo real nas ruas. Não considera trânsito ao vivo nem horários.</small>`;
+    <div class="preco-hero"><span>${falta.length ? 'Custo parcial estimado da rota' : 'Custo estimado da rota'}</span><strong>${brl(c.minimo)}</strong></div>
+    <div class="linha-m"><span>Custo médio por pedido</span><b>${brl(custoPedido)}</b></div><div class="linha-m"><span>Preço sugerido por entrega (com lucro desejado)</span><b>${brl(c.porEntrega)}</b></div>
+    ${falta.length ? `<div class="nota aviso">O custo está sendo exibido, mas é parcial: preencha ${falta.map(k=>k==='kmL'?'o consumo do veículo':'o preço do combustível').join(' e ')} para incluir combustível corretamente.</div>` : ''}
+    <details class="sec" style="margin-top:.8rem"><summary><span>Vale oferecer frete grátis?</span></summary><div class="sec-corpo"><p class="dica">Informe os valores do pedido. ${helpIcon('Use o lucro depois de descontar os custos dos doces, mas antes de pagar a entrega.')}</p><div class="duas"><div class="campo"><label for="via-pedido">Valor do pedido (R$)</label><input id="via-pedido" data-via="pedido" type="number" min="0" step="0.01" value="${e.viabilidade?.pedido ?? ''}"></div><div class="campo"><label for="via-lucro">Lucro do pedido antes da entrega (R$)</label><input id="via-lucro" data-via="lucro" type="number" min="0" step="0.01" value="${e.viabilidade?.lucro ?? ''}"></div></div>
+    ${pedido > 0 && lucroPedido >= 0 ? `<div class="linha-m"><span>Lucro com frete grátis</span><b>${brl(lucroPedido-custoPedido)}</b></div><div class="linha-m"><span>Taxa mínima para não ter prejuízo</span><b>${brl(taxaEquilibrio)}</b></div><div class="linha-m"><span>Pedido mínimo estimado para frete grátis</span><b>${pedidoMinimo ? brl(pedidoMinimo) : 'Informe lucro positivo'}</b></div><div class="nota ${lucroPedido>=custoPedido?'ok':'aviso'}">${lucroPedido>=custoPedido?'Com os valores informados, o lucro do pedido cobre o custo médio da entrega.':'O frete grátis consumiria mais que o lucro informado. Considere cobrar taxa ou estabelecer pedido mínimo.'}</div>` : '<div class="nota info">Informe o valor e o lucro de um pedido para comparar as alternativas.</div>'}</div></details>
+    <details class="sec" style="margin-top:.8rem"><summary><span>Comparar margens da entrega</span></summary><div class="sec-corpo"><table class="tabela"><thead><tr><th>Lucro desejado</th><th class="num">Por entrega</th><th class="num">Lucro na rota</th></tr></thead><tbody>${Calc.cenarios(c.minimo,n,0,[0,20,40,60,80]).map(s=>`<tr><td>${s.m}%</td><td class="num">${brl(s.porEntrega)}</td><td class="num">${brl(s.lucro)}</td></tr>`).join('')}</tbody></table></div></details>
+    <div class="ent-nota-ajuda">${helpIcon('A rota é uma estimativa e não considera trânsito em tempo real, estacionamento ou particularidades de cada pedido. O custo médio divide o custo total igualmente entre as entregas.')}</div>`;
   }
   g('e-resumo').innerHTML = topo + campos; g('e-resumo').querySelectorAll('details').forEach((d, i) => { if (abertos[i] != null && (i > 0 || !falta.length)) d.open = abertos[i]; }); if (foco) { const i = g(foco); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (x) {} } }
 }

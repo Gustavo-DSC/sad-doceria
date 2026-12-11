@@ -872,3 +872,124 @@
   font-weight: 800;
   line-height: 1.1;
 }
+
+/* ===== Novos módulos: produção, histórico, sobre e contato ===== */
+.producao-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:1rem;align-items:start}
+.produto-planejamento{border:1px solid var(--line);border-radius:var(--r);padding:1rem;margin:.8rem 0;background:var(--surface2)}
+.produto-planejamento h4{font-size:1rem;font-weight:800}
+.produto-planejamento .card-cab{margin-bottom:.7rem}
+.consumos{margin-top:.8rem;padding-top:.7rem;border-top:1px solid var(--line)}
+.consumo-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,.8fr) 36px;gap:.45rem;margin:.45rem 0}
+.estoque-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.estoque-item{padding:.65rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surface2)}
+.estoque-item>span{font-weight:700;font-size:.85rem}
+.prod-lucro{margin-top:.8rem}
+.decisao-preco{margin-top:1rem}
+.historico-grafico{height:220px;position:relative;margin:1rem 0}
+.historico-lista{max-height:250px;overflow:auto}
+.sobre-hero{padding:clamp(1.3rem,4vw,2.5rem);background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--line)}
+.sobre-selo{display:inline-flex;padding:.35rem .7rem;border-radius:999px;background:var(--marca);color:#fff;font-weight:800;font-size:.8rem;margin-bottom:.8rem}
+.sobre-hero h3{font-size:clamp(1.4rem,3vw,2.1rem);max-width:650px;line-height:1.2;margin-bottom:.7rem}
+.sobre-hero p{max-width:720px;color:var(--suave);line-height:1.7}
+.sobre-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.sobre-card h3{font-size:1.05rem;margin:.4rem 0}
+.sobre-card p{color:var(--suave);font-size:.9rem;line-height:1.6;min-height:105px}
+.sobre-card>b,.sobre-card>span{display:block;font-size:.85rem}
+.sobre-card>span{color:var(--suave);margin-top:.2rem}
+.sobre-icone{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);color:var(--marca);font-weight:800}
+.sobre-como ol{padding-left:1.3rem;line-height:1.8;color:var(--suave)}
+.contato-card{max-width:680px;margin:0 auto;text-align:center;padding:2rem}
+.contato-avatar{width:58px;height:58px;border-radius:18px;background:var(--marca);color:white;display:grid;place-items:center;font-size:1.5rem;font-weight:800;margin:0 auto 1rem}
+.contato-card>p{max-width:480px;margin:.5rem auto 1.2rem;color:var(--suave);line-height:1.6}
+.contato-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;text-align:left}
+.contato-link{display:flex;flex-direction:column;gap:.25rem;padding:1rem;border:1px solid var(--line);border-radius:var(--r);text-decoration:none;color:var(--texto);background:var(--surface2);overflow-wrap:anywhere}
+.contato-link span,.contato-link small{color:var(--suave);font-size:.8rem}
+.contato-link b{font-size:.95rem}
+.contato-link:hover{border-color:var(--marca)}
+@media(max-width:850px){.producao-grid{grid-template-columns:1fr}.sobre-cards{grid-template-columns:1fr}.sobre-card p{min-height:0}}
+@media(max-width:540px){.estoque-grid,.contato-links{grid-template-columns:1fr}.consumo-row{grid-template-columns:minmax(0,1fr) 90px 34px}.produto-planejamento{padding:.75rem}}
+
+/* Ajustes de simplicidade e acessibilidade do planejamento e contato */
+.prod-intro{display:flex;flex-direction:column;gap:.25rem;line-height:1.55}
+.prod-acoes{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
+.prod-ajuda{margin:.15rem 0 .8rem;line-height:1.5}
+.prod-titulo{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.prod-dados{margin-top:.7rem}
+.prod-stepper{display:flex;align-items:stretch;gap:.25rem;min-width:0}
+.prod-stepper input{min-width:0;flex:1;text-align:center}
+.prod-stepper button{min-width:38px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--texto);font-size:1.15rem;font-weight:700;cursor:pointer}
+.prod-stepper button:hover{border-color:var(--marca);color:var(--marca)}
+.prod-stepper>span{align-self:center;color:var(--suave);font-size:.82rem;min-width:24px}
+.prod-ingredientes{margin-top:.7rem;font-size:.84rem;color:var(--suave)}
+.prod-ingredientes summary,.prod-avancado summary{cursor:pointer;line-height:1.6}
+.prod-ingredientes p{margin-top:.35rem;line-height:1.6}
+.prod-avancado{padding:1rem}
+.prod-avancado summary{display:flex;flex-direction:column;gap:.1rem}
+.prod-estoques{margin-top:.9rem}
+.contato-simples{max-width:720px;padding:.4rem 0}
+.contato-simples h3{font-size:1.25rem;margin-bottom:.4rem}
+.contato-simples>p{color:var(--suave);line-height:1.6;margin-bottom:1rem}
+.contato-lista{border-top:1px solid var(--line)}
+.contato-lista a{display:grid;grid-template-columns:90px minmax(0,1fr) 24px;align-items:center;gap:.8rem;padding:1rem .2rem;border-bottom:1px solid var(--line);color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
+.contato-lista a:hover b,.contato-lista a:hover .contato-seta{color:var(--marca)}
+.contato-marca{font-size:.82rem;color:var(--suave)}
+.contato-lista b{font-size:.94rem;font-weight:650}
+.contato-seta{font-size:1.1rem;color:var(--suave);text-align:right}
+@media(max-width:540px){.prod-acoes{justify-content:flex-start}.prod-acoes button{flex:1}.contato-lista a{grid-template-columns:62px minmax(0,1fr) 18px;gap:.45rem}.prod-stepper button{min-width:34px}}
+
+/* ============ REFINAMENTO RESPONSIVO E PLANEJAMENTO ============ */
+.producao-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(290px,.85fr);gap:1rem;align-items:start}
+.prod-coluna,.prod-card,.produto-planejamento,.prod-resultado{min-width:0}
+.prod-topline{display:flex;justify-content:space-between;align-items:center;gap:.75rem;margin:0 0 .8rem;color:var(--suave);font-size:.82rem}
+.prod-etapa{display:inline-flex;align-items:center;padding:.25rem .65rem;border-radius:999px;background:var(--marca-cl);color:var(--marca-esc);font-size:.75rem;font-weight:800;letter-spacing:.02em}
+.prod-topline-ajuda{font-size:.78rem}.prod-topline-ajuda b{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--marca);color:#fff}
+.prod-card{padding:1.05rem}.prod-card-cab{align-items:flex-start;flex-wrap:wrap}.prod-card-cab>div:first-child{min-width:0;flex:1}.prod-subtitulo{font-size:.83rem;color:var(--suave);margin-top:.18rem}
+.prod-acoes{display:flex;gap:.4rem;flex-wrap:wrap}.prod-acoes .btn{white-space:normal}.prod-recursos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.prod-stepper{display:grid;grid-template-columns:38px minmax(0,1fr) 38px auto;align-items:center;gap:.3rem;min-width:0}
+.prod-stepper button{height:42px;min-width:38px;border:1px solid var(--line2);border-radius:10px;background:var(--surface2);color:var(--marca-esc);font-size:1.2rem;font-weight:800;cursor:pointer}
+.prod-stepper button:hover{background:var(--marca-cl);border-color:var(--marca)}
+.prod-stepper input{min-width:0;text-align:center;padding-inline:.35rem;font-variant-numeric:tabular-nums}
+.prod-unidade{min-width:2.5rem;color:var(--suave);font-size:.78rem;font-weight:700;text-align:left}
+.prod-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:.8rem}
+.prod-campo{min-width:0}.prod-campo>label{min-height:2.2em;display:flex;align-items:flex-end;line-height:1.25}
+.prod-nome{margin-top:.7rem}.produto-planejamento{padding:1rem;margin-top:.8rem;border:1px solid var(--line);border-radius:15px;background:#fffdf9}
+.produto-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.produto-identidade{display:flex;align-items:center;gap:.65rem;min-width:0}.produto-mini-icone{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--marca-cl);color:var(--marca-esc);font-weight:900;font-size:1.05rem}.produto-titulo{min-width:0}.produto-titulo h4{font-size:.98rem;line-height:1.25;overflow-wrap:anywhere}.produto-origem{display:inline-flex;max-width:100%;margin-top:.15rem;padding:.15rem .5rem;border-radius:999px;background:var(--bg2);color:var(--suave);font-size:.68rem;font-weight:800;white-space:normal;overflow-wrap:anywhere}.produto-origem.importado{background:var(--menta-cl);color:#245a3e}
+.produto-indicadores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:.8rem}.produto-indicadores>div{min-width:0;padding:.6rem .5rem;border-radius:11px;background:var(--surface2);display:flex;flex-direction:column;gap:.15rem}.produto-indicadores span{font-size:.7rem;line-height:1.2;color:var(--suave);overflow-wrap:anywhere}.produto-indicadores b{font-size:.9rem;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.produto-indicadores .positivo b{color:#247348}.produto-indicadores .negativo b{color:var(--erro)}
+.prod-ingredientes{margin-top:.7rem;border-top:1px solid var(--line);padding-top:.6rem;font-size:.8rem}.prod-ingredientes summary{color:var(--suave);font-weight:700;cursor:pointer}.prod-ingredientes p{margin-top:.45rem;line-height:1.5;overflow-wrap:anywhere}
+.prod-vazio,.prod-resultado-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem;min-height:170px;padding:1.2rem;text-align:center;color:var(--suave);border:1px dashed var(--line2);border-radius:14px}.prod-vazio b,.prod-resultado-vazio b{color:var(--texto);font-size:1rem}.prod-vazio span,.prod-resultado-vazio span{font-size:.84rem;max-width:36ch}.prod-vazio-icone{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--marca-cl);color:var(--marca-esc);font-size:1.2rem;font-weight:800}
+.prod-avancado summary{display:flex;justify-content:space-between;align-items:center;gap:.75rem;cursor:pointer;list-style:none}.prod-avancado summary::-webkit-details-marker{display:none}.prod-avancado summary span{font-size:.78rem;color:var(--suave)}.prod-estoques{margin-top:.8rem}.prod-estoque-vazio{font-size:.84rem;color:var(--suave)}.prod-estoque-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.estoque-item{min-width:0}.estoque-item>span{font-size:.8rem;font-weight:700;overflow-wrap:anywhere}.estoque-item .prod-stepper{grid-template-columns:32px minmax(0,1fr) 32px}.estoque-item .prod-stepper button{min-width:32px;height:38px}
+.prod-calcular{min-height:50px}.prod-resultado{position:sticky;top:85px;padding:1rem;display:flex;flex-direction:column;gap:.85rem}.prod-resultado-cab{display:flex;align-items:center;justify-content:space-between;gap:.6rem}.prod-resultado-cab h3{font-size:1.05rem;line-height:1.3;margin-top:.2rem}.prod-lucro-total{padding:1rem;border-radius:14px;background:var(--menta-cl);color:#245a3e;display:flex;flex-direction:column;gap:.1rem}.prod-lucro-total span{font-size:.8rem;font-weight:700}.prod-lucro-total strong{font-size:clamp(1.6rem,4vw,2.15rem);line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.prod-resultados-lista{display:grid;gap:.55rem}.prod-resultado-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .6rem;padding:.7rem 0;border-bottom:1px solid var(--line);align-items:center}.prod-resultado-item>div{min-width:0;display:flex;flex-direction:column}.prod-resultado-item b{overflow-wrap:anywhere}.prod-resultado-item span{font-size:.74rem;color:var(--suave)}.prod-resultado-item>strong{grid-column:2;grid-row:1;font-size:1.15rem;white-space:nowrap}.prod-resultado-item>strong small{font-size:.72rem}.prod-resultados-total{grid-column:1/-1;text-align:right;font-weight:800;color:#247348}.prod-uso-recursos{display:grid;gap:.8rem}.prod-uso-recursos>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .5rem}.prod-uso-recursos span{font-size:.78rem;color:var(--suave)}.prod-uso-recursos b{font-size:.8rem;text-align:right;font-variant-numeric:tabular-nums}.prod-uso-recursos i{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.prod-uso-recursos em{display:block;height:100%;border-radius:99px;background:var(--menta)}.prod-sobras{border-top:1px solid var(--line);padding-top:.45rem}.prod-sobras .linha-m{font-size:.82rem}.prod-cenario-res:empty{display:none}
+.ajuda-btn{display:inline-grid;place-items:center;width:19px;height:19px;min-width:19px;padding:0;margin-left:.2rem;border:0;border-radius:50%;background:var(--bg2);color:var(--marca-esc);font-size:.75rem;font-weight:900;line-height:1;vertical-align:middle;cursor:pointer}.ajuda-btn:hover{background:var(--marca);color:#fff}
+/* Evita que conteúdo comprido force os cartões para fora do grid. */
+.card,.campo,.resumo,.modulo,.mod-head,.duas>*{min-width:0}.card p,.nota,.chip,.stat,.linha-m,.tabela td,.tabela th{overflow-wrap:anywhere}.chip{white-space:normal;max-width:100%;line-height:1.25}.hero strong{font-size:clamp(1.65rem,5vw,2.5rem);overflow-wrap:anywhere}.stats{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.stat b{overflow-wrap:anywhere}.tabela{display:block;max-width:100%;overflow-x:auto;white-space:normal}.tabela table{min-width:0}.btn{white-space:normal;line-height:1.25}.card-cab{flex-wrap:wrap}.card-cab>*{min-width:0}.ing-row{min-width:0}.ing-row>*{min-width:0}
+@media(max-width:900px){.producao-grid{grid-template-columns:minmax(0,1fr)}.prod-resultado{position:static}.prod-resultado-vazio{min-height:130px}}
+@media(max-width:560px){.prod-topline{align-items:flex-start;flex-direction:column}.prod-recursos,.prod-form-grid{grid-template-columns:minmax(0,1fr)}.prod-acoes{width:100%}.prod-acoes .btn{flex:1}.produto-indicadores{grid-template-columns:repeat(3,minmax(0,1fr))}.produto-indicadores>div{padding:.5rem .35rem}.produto-indicadores b{font-size:.82rem}.prod-estoque-lista{grid-template-columns:minmax(0,1fr)}.prod-stepper{grid-template-columns:34px minmax(0,1fr) 34px auto}.prod-stepper button{min-width:34px}.prod-resultado{padding:.85rem}.tabela{font-size:.8rem}.tabela th,.tabela td{padding:.5rem}}
+.ent-nota-ajuda{display:flex;justify-content:flex-end;padding:.15rem 0}.preco-hero strong{font-size:clamp(1.55rem,4vw,2rem);overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}.prod-campo .ajuda-btn{flex:none}
+
+/* Refinamento do planejamento multicritério e histórico recolhível */
+.prod-objetivo{margin-top:.9rem;min-width:0}
+.prod-objetivo select,.prod-campo select{width:100%;min-width:0;min-height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--texto);padding:.65rem .75rem;font:inherit}
+.prod-objetivo small{display:block;margin-top:.4rem;color:var(--suave);font-size:.8rem;line-height:1.45}
+.prod-demanda-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin-top:.8rem;align-items:end}
+.prod-demanda-grid>.campo{min-width:0}
+.prod-alerta-demanda{line-height:1.5}
+.prod-explicacao-objetivo{line-height:1.5}
+.prod-lucro-total small{font-size:.78rem;line-height:1.45;opacity:.85;overflow-wrap:anywhere}
+.historico-recolhido{margin-top:1rem;border:1px solid var(--line);border-radius:13px;background:var(--surface2);padding:.2rem .9rem}
+.historico-recolhido>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;cursor:pointer;list-style:none;padding:.8rem 0}
+.historico-recolhido>summary::-webkit-details-marker{display:none}
+.historico-recolhido>summary>span:first-child{display:grid;gap:.15rem;min-width:0}
+.historico-recolhido>summary b{font-size:.92rem;color:var(--texto)}
+.historico-recolhido>summary small{font-size:.78rem;color:var(--suave)}
+.historico-abrir{flex:none;border:1px solid var(--line2);border-radius:999px;padding:.35rem .75rem;color:var(--marca-esc);font-size:.78rem;font-weight:700;background:var(--surface)}
+.historico-recolhido[open] .historico-abrir{background:var(--marca-cl)}
+.historico-seletor{margin:.2rem 0 .8rem;max-width:420px}
+.historico-seletor select{width:100%;min-height:42px;border:1px solid var(--line2);border-radius:10px;padding:.6rem;background:var(--surface);color:var(--texto);font:inherit}
+.historico-recolhido .historico-grafico{height:220px;position:relative;margin:.8rem 0}
+.historico-recolhido #preco-historico{padding-bottom:.8rem}
+@media(max-width:560px){.prod-demanda-grid{grid-template-columns:minmax(0,1fr)}.historico-recolhido{padding-inline:.7rem}.historico-recolhido .historico-grafico{height:190px}}
+.prod-peso-procura{margin-top:.75rem;padding:.7rem .8rem;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
+.prod-peso-procura>label{display:flex;justify-content:space-between;gap:.5rem;align-items:center;font-size:.82rem}
+.prod-peso-procura input[type=range]{width:100%;margin:.5rem 0}
+.prod-peso-procura small{font-size:.75rem;color:var(--suave)}
+.prod-lucro-total.negativo{background:var(--erro-cl);color:var(--erro)}

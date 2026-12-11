@@ -1,5 +1,6 @@
 /* ===== ESTADO DA APLICAÇÃO (salvo no localStorage) ===== */
-const STORAGE_KEY = 'sadoceria.v5';
+const STORAGE_KEY = 'sadoceria.v6';
+const LEGACY_STORAGE_KEY = 'sadoceria.v5';
 
 // Ingredientes pré-cadastrados: [nome, unidade do preço, preço de referência]. O usuário pode editar tudo na tela.
 const CATALOGO = () => [
@@ -30,18 +31,21 @@ const estadoInicial = () => ({
     nome: '', rend: '', perda: '', margem: 80, horas: '', hora: '', itens: [],
     botPreco: '', botKg: '13', gasKgH: '', gasHoras: '', potW: '', enHoras: '', tarifa: '', fixosMes: '', horasMes: ''
   },
-  ahp: { criterios: [], produtos: [], jc: {}, jp: {} },
-  ent: { origem: null, paradas: [], voltar: true, res: null, veic: { kmL: '', comb: '', outros: '', margem: 30 } }
+  producao: { orcamento: 300, minutos: 360, produtos: [], estoques: {}, objetivo: 'lucro', pesoProcura: 40 },
+  historicoPrecos: [],
+  ent: { origem: null, paradas: [], voltar: true, res: null, veic: { kmL: '', comb: '', outros: '', horaEnt: '', margem: 30 }, viabilidade: { pedido: '', lucro: '' } }
 });
 
 // Carrega o que foi salvo, completando campos novos com os valores padrão
 let state;
 try {
-  const ini = estadoInicial(), salvo = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  const ini = estadoInicial(), salvo = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY)) || {};
   state = {
     ...ini, ...salvo,
     prec: { ...ini.prec, ...salvo.prec },
-    ent: { ...ini.ent, ...salvo.ent, veic: { ...ini.ent.veic, ...salvo.ent?.veic } }
+    producao: { ...ini.producao, ...salvo.producao, estoques: { ...ini.producao.estoques, ...salvo.producao?.estoques } },
+    historicoPrecos: salvo.historicoPrecos || [],
+    ent: { ...ini.ent, ...salvo.ent, veic: { ...ini.ent.veic, ...salvo.ent?.veic }, viabilidade: { ...ini.ent.viabilidade, ...salvo.ent?.viabilidade } }
   };
 } catch (e) {
   state = estadoInicial();
