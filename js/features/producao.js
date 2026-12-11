@@ -156,6 +156,13 @@
       }
       const{rows,total,estoques}=totaisPlano(validos,result),budget=num(P().orcamento),time=num(P().minutos),semDemanda=validos.filter(x=>x.demanda===''||x.demanda==null).map(x=>x.nome),nomes=objetivos[objetivo];
       const faltas=validos.map(x=>{const feito=rows.find(r=>r.id===x.id)?.unidades||0;return{nome:x.nome,falta:Math.max(0,Math.floor(num(x.minimo))-feito)}}).filter(f=>f.falta>0),conflitosDemanda=validos.filter(x=>x.demanda!==''&&x.demanda!=null&&num(x.demanda)<num(x.minimo));
+      const avisos=[];
+      if(faltas.length) avisos.push(`Alguns mínimos não foram atingidos: ${faltas.map(f=>`${f.nome} (faltam ${fmt(f.falta)} un.)`).join(', ')}.`);
+      if(semDemanda.length) avisos.push(`Sem estimativa de demanda máxima: ${semDemanda.join(', ')}.`);
+      if(conflitosDemanda.length) avisos.push(`A demanda máxima é menor que o mínimo desejado para: ${conflitosDemanda.map(x=>x.nome).join(', ')}.`);
+      if(total.lucro<0) avisos.push('O plano apresenta prejuízo estimado.');
+      else if(rows.some(x=>x.lucroUnit<0)) avisos.push('Há produto planejado com margem negativa.');
+      state.ultimoPlanejamento={calculadoEm:new Date().toISOString(),lucro:total.lucro,unidades:total.unidades,custo:total.custo,venda:total.venda,tempo:total.tempo,orcamento:budget,tempoDisponivel:time,objetivo:nomes.nome,produtos:rows.map(x=>({nome:x.nome,unidades:x.unidades,lucro:x.lucro})),avisos};
       const ingredientes=Object.entries(estoques).map(([id,q])=>{const i=catalogo().find(z=>z.id===id);return i?`<div class="linha-m"><span>${esc(i.nome)}</span><b>${fmt(q)} ${esc(i.un)}</b></div>`:''}).join('');
       mostrarResultado(out,`<div class="prod-resultado-cab"><div><span class="prod-etapa">Resultado do planejamento</span><h3>Plano calculado</h3></div><span class="produto-origem importado">${esc(nomes.nome)}</span></div>
       <div class="prod-lucro-total ${total.lucro<0?'negativo':''}"><span>Lucro estimado do plano</span><strong>${money(total.lucro)}</strong><small>Vendas: ${money(total.venda)} · Custos: ${money(total.custo)}</small></div>
@@ -167,6 +174,7 @@
       if(faltas.length)out.querySelector('.prod-lucro-total')?.insertAdjacentHTML('afterend',`<div class="nota aviso prod-alerta-demanda"><div><b>Nem todos os mínimos couberam.</b><br>Com o dinheiro e o tempo que você tem, não dá para fazer o mínimo de todos os produtos. Este é o melhor plano possível. Ficaram abaixo do mínimo: ${faltas.map(f=>`${esc(f.nome)} (faltam ${fmt(f.falta)} un.)`).join(', ')}.</div></div>`);
       $('prod-cenario').onclick=()=>compararCenario(model,validos,total.lucro);
       save();
+      window.renderInicio?.();
     }catch(err){
       console.error('Erro ao calcular o plano de produção:',err);
       mostrarResultado(out,`<div class="nota erro"><b>O cálculo não pôde ser concluído.</b><br>${esc(err?.message||'Confira os valores informados e tente novamente.')}</div>`);

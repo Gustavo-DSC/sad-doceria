@@ -50,6 +50,8 @@ function renderTudo() {
   }
   try { window.renderInstitucional?.(); }
   catch (e) { console.error('Falha ao inicializar conteúdo institucional:', e); }
+  try { window.renderInicio?.(); }
+  catch (e) { console.error('Falha ao inicializar a tela inicial:', e); }
 }
 
 document.getElementById('lista-produtos').innerHTML = PRODUTOS_SUGERIDOS.map(p => `<option value="${p}">`).join('');

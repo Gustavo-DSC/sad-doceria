@@ -33,6 +33,7 @@ const estadoInicial = () => ({
   },
   producao: { orcamento: 300, minutos: 360, produtos: [], estoques: {}, objetivo: 'lucro', pesoProcura: 40 },
   historicoPrecos: [],
+  ultimoPlanejamento: null,
   ent: { origem: null, paradas: [], voltar: true, res: null, veic: { kmL: '', comb: '', outros: '', horaEnt: '', margem: 30 }, viabilidade: { pedido: '', lucro: '' } }
 });
 
@@ -45,6 +46,7 @@ try {
     prec: { ...ini.prec, ...salvo.prec },
     producao: { ...ini.producao, ...salvo.producao, estoques: { ...ini.producao.estoques, ...salvo.producao?.estoques } },
     historicoPrecos: salvo.historicoPrecos || [],
+    ultimoPlanejamento: salvo.ultimoPlanejamento || null,
     ent: { ...ini.ent, ...salvo.ent, veic: { ...ini.ent.veic, ...salvo.ent?.veic }, viabilidade: { ...ini.ent.viabilidade, ...salvo.ent?.viabilidade } }
   };
 } catch (e) {

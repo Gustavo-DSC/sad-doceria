@@ -78,7 +78,8 @@
         </div>
       </div>
       <nav aria-label="Ferramentas">
-        <button class="active" data-tab="priorizar">Planejar produção</button>
+        <button class="active" data-tab="inicio">Início</button>
+        <button data-tab="priorizar">Planejar produção</button>
         <button data-tab="preco">Precificar</button>
         <button data-tab="entrega">Entregar</button>
         <button data-tab="sobre">Sobre</button>
@@ -87,7 +88,10 @@
     </div>
   </header>
   <main class="app">
-    <section class="modulo ativo" id="priorizar">
+    <section class="modulo ativo" id="inicio" aria-labelledby="inicio-titulo">
+      <div id="inicio-app"></div>
+    </section>
+    <section class="modulo" id="priorizar">
       <div class="mod-head"><div><h2>Planejar produção</h2><p>Escolha o que priorizar e planeje quanto produzir sem ultrapassar seus recursos e a procura esperada.</p></div></div>
       <div id="producao-app"></div>
     </section>
@@ -136,6 +140,7 @@
   <script defer src="js/core/calc.js"></script>
   <script defer src="js/core/nav.js"></script>
   <script defer src="js/features/precificar.js"></script>
+  <script defer src="js/features/inicio.js"></script>
   <script defer src="js/features/producao.js"></script>
   <script defer src="js/features/institucional.js"></script>
   <script defer src="js/features/entregar.js"></script>
